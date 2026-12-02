@@ -80,6 +80,9 @@ input[type=time]{font-family:'IBM Plex Mono',monospace;}
 /* Shared with Second Brain and the Learning Portal: tokens, theme icons, portal links. */
 :root{--study-soft:#e3ebe5;--learn:#4f6f86;}
 [data-theme="dark"]{--study-soft:#24352b;--learn:#8fb0c6;}
+/* Plan-track tag colours, the same as Second Brain's. */
+:root{--t-applications:#2e7d55;--t-degree:#7b5ea8;--t-freelance:#c0662a;--t-learning:#3a72a8;--t-chinese:#a07a12;--t-review_buffer:#b04f7c;}
+[data-theme="dark"]{--t-applications:#4fa57a;--t-degree:#9d84d0;--t-freelance:#d27a3a;--t-learning:#5d95cc;--t-chinese:#b38a1f;--t-review_buffer:#cf6d9a;}
 [data-ic]{display:inline-block;width:15px;height:15px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;}
 [data-ic="sun"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M12%202.5v2M12%2019.5v2M4.93%204.93l1.42%201.42m11.3%2011.3%201.42%201.42M2.5%2012h2m15%200h2M4.93%2019.07l1.42-1.42m11.3-11.3%201.42-1.42%22%2F%3E%3C%2Fsvg%3E");}
 [data-ic="moon"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20.2%2015.1A8.5%208.5%200%200%201%208.9%203.8%208.7%208.7%200%201%200%2020.2%2015.1Z%22%2F%3E%3C%2Fsvg%3E");display:none;}
@@ -159,11 +162,19 @@ input[type=time]{font-family:'IBM Plex Mono',monospace;}
         <sc-for list="{{ subjectList }}" as="s" hint-placeholder-count="3">
           <div>
             <sc-if value="{{ s.isRow }}" hint-placeholder-val="{{ true }}">
-              <div style="display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:6px;" style-hover="background:var(--wash-3);">
-                <span style="width:7px;height:7px;border-radius:2px;flex:none;background:{{ s.color }};"></span>
-                <button onClick="{{ s.startEdit }}" title="Rename or recolour" style="flex:1;min-width:0;text-align:left;border:none;background:transparent;padding:0;font-size:12px;line-height:1.3;letter-spacing:-0.01em;color:var(--ink);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" style-hover="color:var(--study);">{{ s.name }}</button>
-                <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);flex:none;">{{ s.mins }}</span>
-                <button onClick="{{ s.askDelete }}" title="Remove subject" style="flex:none;width:16px;height:16px;border:none;background:transparent;color:var(--faint-2);font-size:13px;line-height:1;cursor:pointer;padding:0;" style-hover="color:var(--danger);">×</button>
+              <div style="border-radius:6px;" style-hover="background:var(--wash-3);">
+                <div style="display:flex;align-items:center;gap:8px;padding:5px 6px;">
+                  <span style="width:7px;height:7px;border-radius:2px;flex:none;background:{{ s.color }};"></span>
+                  <button onClick="{{ s.startEdit }}" title="{{ s.editTitle }}" style="flex:1;min-width:0;text-align:left;border:none;background:transparent;padding:0;font-size:12px;line-height:1.3;letter-spacing:-0.01em;color:var(--ink);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" style-hover="color:var(--study);">{{ s.name }}</button>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);flex:none;">{{ s.mins }}</span>
+                  <button onClick="{{ s.askDelete }}" title="Remove subject" style="flex:none;width:16px;height:16px;border:none;background:transparent;color:var(--faint-2);font-size:13px;line-height:1;cursor:pointer;padding:0;" style-hover="color:var(--danger);">×</button>
+                </div>
+                <sc-if value="{{ s.hasMeta }}">
+                  <button onClick="{{ s.startEdit }}" title="{{ s.metaTitle }}" style="display:flex;align-items:center;gap:5px;width:100%;min-width:0;margin-top:-3px;border:none;background:transparent;padding:0 6px 5px 21px;font-size:10px;line-height:1.3;color:var(--muted);text-align:left;cursor:pointer;" style-hover="color:var(--ink-2);">
+                    <span style="width:5px;height:5px;border-radius:50%;flex:none;background:{{ s.tagColor }};"></span>
+                    <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ s.metaLabel }}</span>
+                  </button>
+                </sc-if>
               </div>
             </sc-if>
             <sc-if value="{{ s.isEdit }}">
@@ -177,6 +188,18 @@ input[type=time]{font-family:'IBM Plex Mono',monospace;}
                     <button onClick="{{ w.pick }}" title="Set colour" style="width:17px;height:17px;border-radius:4px;padding:0;cursor:pointer;background:{{ w.color }};border:1.5px solid {{ w.ring }};"></button>
                   </sc-for>
                 </div>
+                <sc-if value="{{ tagsOn }}">
+                  <label style="display:flex;align-items:center;gap:7px;">
+                    <span style="flex:none;font-size:10.5px;color:var(--muted);">Tag</span>
+                    <select value="{{ s.track }}" onChange="{{ s.onTrack }}" title="Plan track this subject's time counts toward" style="flex:1;min-width:0;border:1px solid var(--line-4);border-radius:6px;background:var(--field);padding:4px 6px;font-size:11.5px;outline:none;cursor:pointer;">
+                      <option value="">No tag</option>
+                      <sc-for list="{{ s.tagOpts }}" as="o" hint-placeholder-count="6"><option value="{{ o.v }}">{{ o.label }}</option></sc-for>
+                    </select>
+                  </label>
+                  <sc-if value="{{ s.hasTask }}">
+                    <div style="font-size:10.5px;line-height:1.45;color:var(--muted);">Counts toward task <span style="font-family:'IBM Plex Mono',monospace;color:var(--ink-2);">{{ s.taskId }}</span>, linked in Second Brain.</div>
+                  </sc-if>
+                </sc-if>
                 <div style="display:flex;align-items:center;gap:10px;">
                   <button onClick="{{ s.cancelEdit }}" style="border:none;background:transparent;padding:0;font-size:10.5px;color:var(--muted);text-decoration:underline;cursor:pointer;" style-hover="color:var(--ink);">Done</button>
                   <button onClick="{{ s.askDelete }}" style="margin-left:auto;border:none;background:transparent;padding:0;font-size:10.5px;color:var(--muted);text-decoration:underline;cursor:pointer;" style-hover="color:var(--danger);">Remove</button>
@@ -222,7 +245,7 @@ input[type=time]{font-family:'IBM Plex Mono',monospace;}
 
     <div style="margin-top:auto;padding:20px 12px 18px;display:flex;flex-direction:column;gap:3px;">
       <div style="padding:0 8px 6px;font-size:10px;letter-spacing:0.13em;text-transform:uppercase;color:var(--muted);">Your portals</div>
-      <a data-app="" href="https://brain.ironydarc.me/" style="display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;color:var(--ink);text-decoration:none;" style-hover="background:var(--wash);">
+      <a data-app="" href="https://ironydarc.me/" style="display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;color:var(--ink);text-decoration:none;" style-hover="background:var(--wash);">
         <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%233f6b57%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23f2efe9%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M19%2022h26M19%2032h20M19%2042h14%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="" width="28" height="28" style="flex:none;width:28px;height:28px;border-radius:8px;">
         <span style="display:flex;flex-direction:column;min-width:0;line-height:1.3;"><span style="font-size:12.5px;font-weight:600;">Second Brain</span><span style="font-size:11px;color:var(--muted);">Plans, deadlines, and reviews</span></span>
       </a>
@@ -590,6 +613,9 @@ input[type=time]{font-family:'IBM Plex Mono',monospace;}
                     <div style="display:flex;align-items:center;gap:11px;">
                       <span style="width:8px;height:8px;border-radius:2px;flex:none;background:{{ b.color }};"></span>
                       <span style="flex:1;min-width:0;font-size:12.5px;letter-spacing:-0.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ b.name }}</span>
+                      <sc-if value="{{ b.hasTag }}">
+                        <span title="{{ b.tagTitle }}" style="flex:none;font-size:10.5px;color:var(--muted);">{{ b.tag }}</span>
+                      </sc-if>
                       <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);flex:none;width:44px;text-align:right;">{{ b.pct }}</span>
                       <span style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;flex:none;width:64px;text-align:right;">{{ b.label }}</span>
                     </div>
@@ -675,6 +701,40 @@ input[type=time]{font-family:'IBM Plex Mono',monospace;}
           </div>
         </div>
 
+        <sc-if value="{{ showWeekTags }}">
+          <div>
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:6px;">
+              <div>
+                <div style="font-size:10px;letter-spacing:0.13em;text-transform:uppercase;color:var(--muted);">This week by tag</div>
+                <div style="margin-top:4px;font-size:11.5px;color:var(--muted-2);">{{ weekRange }} · {{ weekCaption }}</div>
+              </div>
+              <div style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--ink-2);">{{ weekTotal }}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;">
+              <sc-for list="{{ weekTags }}" as="t" hint-placeholder-count="6">
+                <div title="{{ t.title }}" style="display:flex;flex-direction:column;gap:7px;padding:10px 6px 12px;border-bottom:1px solid var(--hair);">
+                  <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;">
+                    <span style="display:flex;align-items:center;gap:8px;min-width:0;font-size:13px;letter-spacing:-0.01em;">
+                      <span style="width:7px;height:7px;border-radius:2px;flex:none;background:{{ t.color }};"></span>
+                      <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ t.label }}</span>
+                    </span>
+                    <span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--ink);">{{ t.value }}<span style="color:var(--muted);">{{ t.target }}</span><sc-if value="{{ t.over }}"><span style="margin-left:7px;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:11px;color:var(--ink-3);">above plan</span></sc-if></span>
+                  </div>
+                  <span style="position:relative;display:block;height:7px;border-radius:4px;background:var(--wash);">
+                    <span style="position:absolute;left:0;top:0;bottom:0;width:{{ t.pct }};border-radius:4px;background:{{ t.color }};"></span>
+                    <sc-if value="{{ t.hasTarget }}">
+                      <span style="position:absolute;top:-3px;bottom:-3px;left:{{ t.targetPct }};width:2px;margin-left:-1px;border-radius:1px;background:var(--ink-2);box-shadow:0 0 0 2px var(--bg);"></span>
+                    </sc-if>
+                  </span>
+                </div>
+              </sc-for>
+            </div>
+            <sc-if value="{{ weekUntagged }}">
+              <div style="margin-top:10px;font-size:11.5px;line-height:1.5;color:var(--muted);">{{ weekUntagged }}</div>
+            </sc-if>
+          </div>
+        </sc-if>
+
         <div>
           <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px;">
             <div>
@@ -724,6 +784,11 @@ class Component extends DCLogic {
   BLABEL = { rest:'Rest', meal:'Meal', work:'Work', meeting:'Meeting', class:'Class', errand:'Errand', other:'Other' };
   BSEL = [{ v:'study', label:'Study' },{ v:'rest', label:'Break' },{ v:'meal', label:'Meal' },{ v:'work', label:'Work' },{ v:'meeting', label:'Meeting' },{ v:'class', label:'Class' },{ v:'other', label:'Away' }];
   AWAYK = { work:1, meeting:1, class:1, errand:1, other:1 };
+  // Plan-track tags. Second Brain publishes the live list (with weekly planned hours) to study_tags;
+  // these built-in ones are used until it has.
+  TAGS = [['applications','Applications and documents'],['degree','UoPeople degree'],['freelance','Freelance and portfolio'],['learning','Learning Guide'],['chinese','Chinese'],['review_buffer','Weekly review and buffer']];
+  TAG_SHORT = { applications:'Applications', degree:'Degree', freelance:'Freelance', learning:'Learning', chinese:'Chinese', review_buffer:'Review' };
+  PREFS = 'ironydarc-prefs';
   DEVKEY = 'studylog.device';
   KEY = 'studylog.v2';
   LEGACY = 'studylog.v1';
@@ -736,6 +801,7 @@ class Component extends DCLogic {
     profiles: [{ id: 'p1', name: 'Me' }],
     activeId: 'p1',
     store: { p1: { subjects: [], days: {} } },
+    tags: null, hasTrack: false,
     sync: 'off', syncMsg: '', updatedAt: 0,
     running: null,
     now: Date.now(),
@@ -906,7 +972,73 @@ class Component extends DCLogic {
     const mix = c => Math.round(c + (255 - c) * 0.34);
     return 'rgb(' + mix(n >> 16 & 255) + ',' + mix(n >> 8 & 255) + ',' + mix(n & 255) + ')';
   }
-  applyTheme(t) { this._appliedTheme = t; try { document.documentElement.setAttribute('data-theme', t); } catch (e) {} }
+  applyTheme(t) {
+    this._appliedTheme = t;
+    try {
+      document.documentElement.setAttribute('data-theme', t);
+      const m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute('content', t === 'dark' ? '#141311' : '#f2efe9');
+    } catch (e) {}
+  }
+
+  // Theme shared with Second Brain and the Learning Portal through a cookie on ironydarc.me
+  // (the same format as their session.js). Elsewhere the cookie is host-only.
+  readPrefs() {
+    try {
+      const part = (document.cookie || '').split('; ').find(p => p.indexOf(this.PREFS + '=') === 0);
+      if (!part) return null;
+      const v = JSON.parse(decodeURIComponent(part.slice(this.PREFS.length + 1)));
+      return v && typeof v === 'object' ? v : null;
+    } catch (e) { return null; }
+  }
+  writePrefs(patch) {
+    try {
+      const merged = Object.assign({}, this.readPrefs() || {}, patch);
+      const clean = {};
+      if (merged.theme === 'light' || merged.theme === 'dark') clean.theme = merged.theme;
+      if (['md', 'lg', 'xl'].indexOf(merged.textSize) >= 0) clean.textSize = merged.textSize;
+      const host = location.hostname;
+      const domain = host === 'ironydarc.me' || /\.ironydarc\.me$/.test(host) ? '; Domain=ironydarc.me' : '';
+      const secure = location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = this.PREFS + '=' + encodeURIComponent(JSON.stringify(clean)) + '; Path=/; Max-Age=34560000; SameSite=Lax' + domain + secure;
+    } catch (e) {}
+  }
+  prefTheme() { const p = this.readPrefs(); return p && (p.theme === 'light' || p.theme === 'dark') ? p.theme : null; }
+  syncPrefs() {
+    const t = this.prefTheme();
+    if (!t || t === this.state.theme) return;
+    this.applyTheme(t);
+    this.setState({ theme: t }, () => this.persist(this.state));
+  }
+
+  tagList() {
+    const t = this.state.tags;
+    if (Array.isArray(t) && t.length) return t;
+    return this.TAGS.map((p, i) => ({ key: p[0], label: p[1], sort: i, weekly_hours: 0 }));
+  }
+  tagName(key, short) {
+    if (!key) return '';
+    if (short && this.TAG_SHORT[key]) return this.TAG_SHORT[key];
+    const t = this.tagList().find(x => x.key === key);
+    return t ? t.label : key;
+  }
+  tagColor(key) { return key && this.TAG_SHORT[key] ? 'var(--t-' + key + ')' : 'var(--muted-2)'; }
+  tagsFromRows(rows) {
+    return (rows || []).filter(r => r && /^[a-z][a-z0-9_]{0,39}$/.test(r.key || '')).map(r => ({
+      key: r.key, label: String(r.label || r.key).slice(0, 80), sort: +r.sort || 0, weekly_hours: Math.max(0, +r.weekly_hours || 0)
+    })).sort((a, b) => a.sort - b.sort);
+  }
+  hrs(m) { return (Math.round(m / 6) / 10) + 'h'; }
+  // Task IDs are set in Second Brain; only the ID is shown here, never the task itself.
+  subjFromRow(s) {
+    const o = { id: s.id, name: s.name, color: s.color, archived: !!s.archived };
+    if (typeof s.track === 'string' && s.track) o.track = s.track;
+    if (typeof s.task_id === 'string' && s.task_id) o.taskId = s.task_id;
+    return o;
+  }
+  snapshot(s) {
+    return { profiles: s.profiles, activeId: s.activeId, store: s.store, running: s.running, theme: s.theme, tags: s.tags, hasTrack: s.hasTrack, updatedAt: Date.now() };
+  }
 
   legacy() {
     try {
@@ -932,9 +1064,13 @@ class Component extends DCLogic {
       if (d.activeId && d.store && d.store[d.activeId]) patch.activeId = d.activeId;
       if (d.running) patch.running = d.running;
       if (d.theme) { patch.theme = d.theme; theme = d.theme; }
+      if (Array.isArray(d.tags)) patch.tags = d.tags;
+      if (typeof d.hasTrack === 'boolean') patch.hasTrack = d.hasTrack;
       if (d.updatedAt) patch.updatedAt = d.updatedAt;
       this.setState(patch, () => this.persist(this.state));
     } catch (e) {}
+    const shared = this.prefTheme();
+    if (shared) { theme = shared; this.setState({ theme: shared }); }
     if (!theme) {
       try { theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { theme = 'light'; }
       this.setState({ theme: theme });
@@ -964,9 +1100,12 @@ class Component extends DCLogic {
         + '@media print{html,body{background:' + bg + ' !important;}}';
     };
     window.addEventListener('beforeprint', this._bp);
-    this._fo = () => { if (this.cloudCfg() && !this._pushing) this.pull(); };
+    this._fo = () => { this.syncPrefs(); if (this.cloudCfg() && !this._pushing) this.pull(); };
     window.addEventListener('focus', this._fo);
-    this._vis = () => { if (document.hidden && this._localEdits) { clearTimeout(this._pt); this.pushDiff(); } };
+    this._vis = () => {
+      if (!document.hidden) { this.syncPrefs(); return; }
+      if (this._localEdits) { clearTimeout(this._pt); this.pushDiff(); }
+    };
     document.addEventListener('visibilitychange', this._vis);
     if (this.cloudCfg()) setTimeout(() => { this.pull().then(() => this.subscribe()); }, 250);
   }
@@ -984,8 +1123,7 @@ class Component extends DCLogic {
   }
 
   persist(s) {
-    const payload = { profiles: s.profiles, activeId: s.activeId, store: s.store, running: s.running, theme: s.theme, updatedAt: Date.now() };
-    try { localStorage.setItem(this.cacheKey(), JSON.stringify(payload)); } catch (e) {}
+    try { localStorage.setItem(this.cacheKey(), JSON.stringify(this.snapshot(s))); } catch (e) {}
     this.queueSync();
   }
 
@@ -1005,7 +1143,7 @@ class Component extends DCLogic {
     if (!window.supabase) {
       await new Promise((res, rej) => {
         const s = document.createElement('script');
-        s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+        s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
         s.onload = res; s.onerror = () => rej(new Error('Could not load Supabase library'));
         document.head.appendChild(s);
       });
@@ -1025,20 +1163,26 @@ class Component extends DCLogic {
       const sb = await this.sb();
       const res = await Promise.all([
         sb.from('profiles').select('id,name,created_at').order('created_at'),
-        sb.from('subjects').select('id,profile_id,name,color,archived'),
+        sb.from('subjects').select('*'),
         sb.from('entries').select('*'),
         sb.from('day_notes').select('profile_id,day,notes'),
-        sb.from('timers').select('*')
+        sb.from('timers').select('*'),
+        sb.from('study_tags').select('key,label,sort,weekly_hours').order('sort')
       ]);
-      const tRes = res[4];
+      const tRes = res[4], gRes = res[5];
       const timerRows = tRes && !tRes.error ? (tRes.data || []) : null;
       res.slice(0, 4).forEach(r => { if (r.error) throw r.error; });
       const pr = res[0].data || [], su = res[1].data || [], en = res[2].data || [], no = res[3].data || [];
       this._hasKind = en.length ? Object.prototype.hasOwnProperty.call(en[0], 'kind') : true;
+      // Tags need the portal hub migration (subjects.track, study_tags). Without it they stay hidden.
+      let hasTrack = su.length ? Object.prototype.hasOwnProperty.call(su[0], 'track') : null;
+      if (hasTrack === null) { const probe = await sb.from('subjects').select('id,track').limit(1); hasTrack = !probe.error; }
+      const meta = { hasTrack: hasTrack };
+      if (gRes && !gRes.error) meta.tags = this.tagsFromRows(gRes.data);
       if (!pr.length) {
         this._synced = { profiles: [], store: {} };
         this._pulled = true;
-        this.setState({ sync: 'ok', syncMsg: 'Connected' });
+        this.setState(Object.assign({ sync: 'ok', syncMsg: 'Connected' }, meta));
         this.queueSync();
         return;
       }
@@ -1051,7 +1195,7 @@ class Component extends DCLogic {
         if (!bk.days[k]) bk.days[k] = { entries: [], notes: '' };
         return bk.days[k];
       };
-      su.forEach(s => { const bk = store[s.profile_id]; if (bk) bk.subjects.push({ id: s.id, name: s.name, color: s.color, archived: !!s.archived }); });
+      su.forEach(s => { const bk = store[s.profile_id]; if (bk) bk.subjects.push(this.subjFromRow(s)); });
       en.forEach(e => {
         const d = dayOf(e.profile_id, String(e.day).slice(0, 10));
         if (d) d.entries.push({ id: e.id, type: e.type, kind: e.kind || null, subject: e.subject_id, session: e.session, from: e.from_min, to: e.to_min });
@@ -1063,9 +1207,9 @@ class Component extends DCLogic {
       if (this._localEdits) this.mergeLocal(profiles, store);
       this._pulled = true;
       const activeId = store[activeId0] ? activeId0 : profiles[0].id;
-      this.setState({ profiles: profiles, store: store, activeId: activeId }, () => {
+      this.setState(Object.assign({ profiles: profiles, store: store, activeId: activeId }, meta), () => {
         const s = this.state;
-        try { localStorage.setItem(this.cacheKey(), JSON.stringify({ profiles: s.profiles, activeId: s.activeId, store: s.store, running: s.running, theme: s.theme, updatedAt: Date.now() })); } catch (e) {}
+        try { localStorage.setItem(this.cacheKey(), JSON.stringify(this.snapshot(s))); } catch (e) {}
         this.setState({ sync: 'ok', syncMsg: 'Live' });
         if (timerRows) this.applyTimers(timerRows);
         this.queueSync();
@@ -1119,16 +1263,22 @@ class Component extends DCLogic {
     const delP = prev.profiles.filter(p => ids.indexOf(p.id) < 0).map(p => p.id);
     if (delP.length) ops.push({ table: 'profiles', kind: 'del', ids: delP });
 
-    const upS = [], delS = [], upE = [], delE = [], upN = [], delN = [];
+    const upS = [], upST = [], delS = [], upE = [], delE = [], upN = [], delN = [];
+    const tagCol = this.state.hasTrack === true;
     ids.forEach(pid => {
       const nb = next.store[pid] || { subjects: [], days: {} };
       const ob = (prev.store && prev.store[pid]) || { subjects: [], days: {} };
       const oldS = {};
       (ob.subjects || []).forEach(s => { oldS[s.id] = s; });
+      // Only a tag changed here is written, in its own batch, so renaming a subject never
+      // overwrites a tag set in Second Brain meanwhile. task_id is only ever set there.
       (nb.subjects || []).forEach(s => {
         const o = oldS[s.id];
-        if (!o || o.name !== s.name || o.color !== s.color || !!o.archived !== !!s.archived)
-          upS.push({ id: s.id, profile_id: pid, name: s.name, color: s.color, archived: !!s.archived });
+        const tagMoved = tagCol && (o ? (o.track || null) !== (s.track || null) : !!s.track);
+        if (!o || tagMoved || o.name !== s.name || o.color !== s.color || !!o.archived !== !!s.archived) {
+          const row = { id: s.id, profile_id: pid, name: s.name, color: s.color, archived: !!s.archived };
+          if (tagMoved) { row.track = s.track || null; upST.push(row); } else upS.push(row);
+        }
       });
       const keepS = (nb.subjects || []).map(s => s.id);
       (ob.subjects || []).forEach(s => { if (keepS.indexOf(s.id) < 0) delS.push(s.id); });
@@ -1161,6 +1311,7 @@ class Component extends DCLogic {
     });
     if (delS.length) ops.push({ table: 'subjects', kind: 'del', ids: delS });
     if (upS.length) ops.push({ table: 'subjects', kind: 'up', rows: upS });
+    if (upST.length) ops.push({ table: 'subjects', kind: 'up', rows: upST });
     if (delE.length) ops.push({ table: 'entries', kind: 'del', ids: delE });
     if (upE.length) ops.push({ table: 'entries', kind: 'up', rows: upE });
     delN.forEach(m => ops.push({ table: 'day_notes', kind: 'delMatch', match: m }));
@@ -1292,7 +1443,24 @@ class Component extends DCLogic {
     const setSubjects = fn => this.patchBucket(b => ({ subjects: fn(b.subjects || []) }));
     const allSubj = this.subjects();
     const liveSubj = allSubj.filter(s => !s.archived);
-    const mkSubject = s => ({
+    const tagsOn = st.hasTrack === true;
+    const tagOpts = this.tagList().map(t => ({ v: t.key, label: t.label }));
+    const tagMeta = s => {
+      const tagged = tagsOn && !!s.track;
+      const task = tagsOn && s.taskId ? s.taskId : '';
+      return {
+        editTitle: tagsOn ? 'Rename, recolour, or tag' : 'Rename or recolour',
+        hasMeta: tagged || !!task,
+        metaLabel: [tagged ? this.tagName(s.track, true) : '', task].filter(Boolean).join(' · '),
+        metaTitle: (tagged ? 'Tag: ' + this.tagName(s.track) : 'No tag') + (task ? ' · counts toward task ' + task + ' in Second Brain' : ''),
+        tagColor: tagged ? this.tagColor(s.track) : 'var(--faint)',
+        track: s.track || '',
+        tagOpts: s.track && !tagOpts.some(o => o.v === s.track) ? tagOpts.concat([{ v: s.track, label: s.track }]) : tagOpts,
+        onTrack: ev => { const v = ev.target.value || null; setSubjects(list => list.map(z => z.id === s.id ? Object.assign({}, z, { track: v }) : z)); },
+        hasTask: !!task, taskId: task
+      };
+    };
+    const mkSubject = s => Object.assign(tagMeta(s), {
       id: s.id, name: s.name, color: this.tint(s.color),
       mins: perSubj[s.id] ? this.dur(perSubj[s.id]) : '\u2014',
       isRow: st.editSubj !== s.id && st.confirmSubj !== s.id,
@@ -1522,7 +1690,8 @@ class Component extends DCLogic {
 
     const subjectBars = allSubj.filter(s => perSubj[s.id]).map(s => ({
       name: s.name, color: this.tint(s.color), label: this.dur(perSubj[s.id]),
-      pct: (studyM ? Math.round(perSubj[s.id] / studyM * 100) : 0) + '%'
+      pct: (studyM ? Math.round(perSubj[s.id] / studyM * 100) : 0) + '%',
+      hasTag: tagsOn && !!s.track, tag: tagsOn ? this.tagName(s.track, true) : '', tagTitle: tagsOn && s.track ? 'Tag: ' + this.tagName(s.track) : ''
     })).sort((a, b) => parseInt(b.pct) - parseInt(a.pct));
 
     const [my, mm] = st.month.split('-').map(Number);
@@ -1574,6 +1743,38 @@ class Component extends DCLogic {
       };
     });
 
+    // This week (Monday to Sunday) by plan tag, the way Second Brain's dashboard counts it:
+    // study entries only, by the subject's tag, against the weekly hours Second Brain published.
+    const weekFrom = new Date(today0.getFullYear(), today0.getMonth(), today0.getDate() - ((today0.getDay() + 6) % 7));
+    const weekTo = new Date(weekFrom.getFullYear(), weekFrom.getMonth(), weekFrom.getDate() + 6);
+    const tagsLive = this.tagList();
+    const planTags = Array.isArray(st.tags) && st.tags.length > 0;
+    const subjById = {};
+    allSubj.forEach(s => { subjById[s.id] = s; });
+    const byTag = {};
+    let weekM = 0, untaggedM = 0;
+    for (let i = 0; i < 7; i++) {
+      const wk = this.dk(new Date(weekFrom.getFullYear(), weekFrom.getMonth(), weekFrom.getDate() + i));
+      (allDays[wk] ? allDays[wk].entries : []).forEach(e => {
+        if (e.type === 'break') return;
+        const m = this.eDur(e), s = subjById[e.subject];
+        weekM += m;
+        if (s && s.track && tagsLive.some(t => t.key === s.track)) byTag[s.track] = (byTag[s.track] || 0) + m;
+        else untaggedM += m;
+      });
+    }
+    const tagRows = tagsLive.map(t => ({ key: t.key, label: t.label, minutes: byTag[t.key] || 0, target: planTags ? (+t.weekly_hours || 0) * 60 : 0 }));
+    const tagMax = Math.max(1, ...tagRows.map(r => Math.max(r.minutes, r.target)));
+    const planM = tagRows.reduce((a, r) => a + r.target, 0);
+    const weekTags = tagRows.map(r => ({
+      label: r.label, color: this.tagColor(r.key),
+      value: this.dur(r.minutes), target: r.target ? ' / ' + this.hrs(r.target) : '',
+      over: r.target > 0 && r.minutes > r.target * 1.25,
+      pct: (r.minutes / tagMax * 100).toFixed(1) + '%',
+      hasTarget: r.target > 0, targetPct: (r.target / tagMax * 100).toFixed(1) + '%',
+      title: r.label + ': ' + this.dur(r.minutes) + ' logged' + (r.target ? ' of ' + this.hrs(r.target) + ' planned' : '')
+    }));
+
     const prof = st.profiles.find(p => p.id === st.activeId) || st.profiles[0] || { name: '' };
     const owner = (prof.name || '').trim();
 
@@ -1592,6 +1793,7 @@ class Component extends DCLogic {
       toggleTheme: () => {
         const next = dark ? 'light' : 'dark';
         this.applyTheme(next);
+        this.writePrefs({ theme: next });
         this.commit(() => ({ theme: next }));
       },
       dateKey: dayK,
@@ -1610,6 +1812,7 @@ class Component extends DCLogic {
       entryCountLabel: studyCount + (studyCount === 1 ? ' section' : ' sections') + ' \u00b7 ' + this.dur(total) + ' tracked',
 
       subjectList: subjectList,
+      tagsOn: tagsOn,
       archivedList: archivedList,
       hasArchived: archivedList.length > 0,
       showArchived: st.showArchived === true,
@@ -1745,7 +1948,14 @@ class Component extends DCLogic {
         const on = recentN === n;
         return { label: n + 'd', bg: on ? 'var(--ink)' : 'transparent', fg: on ? 'var(--onink)' : 'var(--ink-2)', border: on ? 'var(--ink)' : 'var(--line)', go: () => this.setState({ recentN: n }) };
       }),
-      hasRecent: recentDays.length > 0, noRecent: recentDays.length === 0
+      hasRecent: recentDays.length > 0, noRecent: recentDays.length === 0,
+
+      showWeekTags: tagsOn && allSubj.some(s => !!s.track),
+      weekTags: weekTags,
+      weekRange: fmtShort(weekFrom) + ' – ' + fmtShort(weekTo),
+      weekCaption: planTags ? 'against the weekly plan in Second Brain' : 'open Second Brain once to load the weekly plan',
+      weekTotal: this.dur(weekM) + (planM ? ' of ' + this.hrs(planM) : ''),
+      weekUntagged: untaggedM >= 1 ? this.dur(untaggedM) + ' this week has no tag. Open a subject under Subjects to tag it.' : ''
     };
   }
 }
