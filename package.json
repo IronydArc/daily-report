@@ -1,0 +1,14 @@
+{
+  "name": "study-tracker",
+  "private": true,
+  "type": "module",
+  "description": "Study Tracker: a static app (index.html). It has no build step; the dev dependencies only regenerate the pinned browser libraries in vendor/.",
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs"
+  },
+  "devDependencies": {
+    "echarts": "6.1.0",
+    "esbuild": "0.28.2",
+    "motion": "14.14.0"
+  }
+}

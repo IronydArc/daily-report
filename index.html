@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./session.js"></script>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="./viz.css">
+<script type="module" src="./js/st-viz.js"></script>
 </head>
 <body>
 <x-dc>
@@ -91,6 +93,20 @@ input[type=time]{font-family:'IBM Plex Mono',monospace;}
 [data-theme="dark"] [data-ic="moon"]{display:inline-block;}
 [data-brand]:hover img,[data-app]:hover img{transform:rotate(-6deg) scale(1.05);}
 [data-brand] img,[data-app] img{transition:transform .3s cubic-bezier(0.34,1.56,0.64,1);}
+/* Phones and tablets: small labels read at 12px on narrow screens (the inline sizes are matched as
+   the browser writes them), fingers get 44px tap areas, and fields use 16px text so phones do not
+   zoom in when one is focused. Visible sizes stay the same except where noted. */
+@media screen and (max-width:860px){
+  [data-app-root] :is([style*="font-size: 9.5px"],[style*="font-size: 10px"],[style*="font-size: 10.5px"],[style*="font-size: 11px"],[style*="font-size: 11.5px"]){font-size:12px !important;}
+}
+@media (pointer:coarse){
+  [data-app-root] :is(button,a[href]){position:relative;}
+  [data-app-root] :is(button,a[href])::after{position:absolute;top:min(0px,calc((100% - 44px) / 2));right:min(0px,calc((100% - 44px) / 2));bottom:min(0px,calc((100% - 44px) / 2));left:min(0px,calc((100% - 44px) / 2));content:"";}
+  [data-app-root] :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px !important;}
+  [data-app-root] :is(input:not([type=checkbox]):not([type=radio]):not([type=color]),select){min-height:44px;}
+  [data-sidebar] nav button,[data-subj-name]{padding-top:12px !important;padding-bottom:12px !important;}
+  [data-swatch]{width:28px !important;height:28px !important;}
+}
 @media print{
   html,body{height:auto !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   [data-print-hide]{display:none !important;}
@@ -166,7 +182,7 @@ input[type=time]{font-family:'IBM Plex Mono',monospace;}
               <div style="border-radius:6px;" style-hover="background:var(--wash-3);">
                 <div style="display:flex;align-items:center;gap:8px;padding:5px 6px;">
                   <span style="width:7px;height:7px;border-radius:2px;flex:none;background:{{ s.color }};"></span>
-                  <button onClick="{{ s.startEdit }}" title="{{ s.editTitle }}" style="flex:1;min-width:0;text-align:left;border:none;background:transparent;padding:0;font-size:12px;line-height:1.3;letter-spacing:-0.01em;color:var(--ink);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" style-hover="color:var(--study);">{{ s.name }}</button>
+                  <button data-subj-name="" onClick="{{ s.startEdit }}" title="{{ s.editTitle }}" style="flex:1;min-width:0;text-align:left;border:none;background:transparent;padding:0;font-size:12px;line-height:1.3;letter-spacing:-0.01em;color:var(--ink);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" style-hover="color:var(--study);">{{ s.name }}</button>
                   <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);flex:none;">{{ s.mins }}</span>
                   <button onClick="{{ s.askDelete }}" title="Remove subject" style="flex:none;width:16px;height:16px;border:none;background:transparent;color:var(--faint-2);font-size:13px;line-height:1;cursor:pointer;padding:0;" style-hover="color:var(--danger);">×</button>
                 </div>
@@ -186,7 +202,7 @@ input[type=time]{font-family:'IBM Plex Mono',monospace;}
                 </form>
                 <div style="display:flex;gap:5px;">
                   <sc-for list="{{ s.swatches }}" as="w" hint-placeholder-count="7">
-                    <button onClick="{{ w.pick }}" title="Set colour" style="width:17px;height:17px;border-radius:4px;padding:0;cursor:pointer;background:{{ w.color }};border:1.5px solid {{ w.ring }};"></button>
+                    <button data-swatch="" onClick="{{ w.pick }}" title="Set colour" style="width:17px;height:17px;border-radius:4px;padding:0;cursor:pointer;background:{{ w.color }};border:1.5px solid {{ w.ring }};"></button>
                   </sc-for>
                 </div>
                 <sc-if value="{{ tagsOn }}">
@@ -313,7 +329,7 @@ input[type=time]{font-family:'IBM Plex Mono',monospace;}
     </sc-if>
 
     <sc-if value="{{ isTrack }}" hint-placeholder-val="{{ true }}">
-      <div data-page="" data-pad="" style="max-width:920px;width:100%;margin:0 auto;padding:34px 40px 60px;display:flex;flex-direction:column;gap:26px;">
+      <div data-page="" data-pad="" data-view="track" style="max-width:920px;width:100%;margin:0 auto;padding:34px 40px 60px;display:flex;flex-direction:column;gap:26px;">
 
         <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;">
           <div>
@@ -336,7 +352,7 @@ input[type=time]{font-family:'IBM Plex Mono',monospace;}
               <div style="margin-top:8px;font-size:12px;color:var(--muted);">{{ clockCaption }}</div>
             </div>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1;">
-              <button data-runbtn="" onClick="{{ toggleRun }}" disabled="{{ runDisabled }}" style="flex:none;border:none;border-radius:10px;padding:14px 30px;font-size:14px;font-weight:600;letter-spacing:-0.01em;cursor:{{ runBtnCursor }};background:{{ runBtnBg }};color:{{ runBtnFg }};" style-hover="filter:brightness(1.08);">{{ runBtnLabel }}</button>
+              <button data-runbtn="" data-logs="{{ runLogs }}" onClick="{{ toggleRun }}" disabled="{{ runDisabled }}" style="flex:none;border:none;border-radius:10px;padding:14px 30px;font-size:14px;font-weight:600;letter-spacing:-0.01em;cursor:{{ runBtnCursor }};background:{{ runBtnBg }};color:{{ runBtnFg }};" style-hover="filter:brightness(1.08);">{{ runBtnLabel }}</button>
               <sc-if value="{{ showEndSession }}">
                 <button onClick="{{ endSession }}" title="Discard this break and stop tracking" style="flex:none;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink-2);padding:13px 20px;font-size:13px;font-weight:500;cursor:pointer;" style-hover="background:var(--ink);color:var(--onink);border-color:var(--ink);">End session</button>
               </sc-if>
@@ -430,6 +446,8 @@ input[type=time]{font-family:'IBM Plex Mono',monospace;}
             <div style="margin-top:10px;font-size:11.5px;color:var(--danger);">{{ manError }}</div>
           </sc-if>
         </section>
+
+        <div data-st-viz="timeline" hidden=""></div>
 
         <section>
           <div style="font-size:10px;letter-spacing:0.13em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;">Entries</div>
@@ -544,7 +562,7 @@ input[type=time]{font-family:'IBM Plex Mono',monospace;}
     </sc-if>
 
     <sc-if value="{{ isReport }}">
-      <div style="width:100%;padding:0;">
+      <div data-view="report" style="width:100%;padding:0;">
         <div data-pad="" data-print-hide="" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 40px;border-bottom:1px solid var(--line-3);background:var(--bg);position:sticky;top:0;z-index:5;">
           <div>
             <div style="font-size:13px;font-weight:600;letter-spacing:-0.01em;">Report sheet</div>
@@ -599,6 +617,8 @@ input[type=time]{font-family:'IBM Plex Mono',monospace;}
               </div>
             </div>
 
+            <div data-st-viz="report-timeline" hidden=""></div>
+
             <sc-if value="{{ hasStudy }}">
               <div style="padding:20px 0 18px;border-bottom:1px solid var(--line-2);">
                 <div style="font-size:9.5px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;">By subject</div>
@@ -607,7 +627,9 @@ input[type=time]{font-family:'IBM Plex Mono',monospace;}
                     <div style="width:{{ b.pct }};background:{{ b.color }};"></div>
                   </sc-for>
                 </div>
-                <div style="display:flex;flex-direction:column;gap:9px;">
+                <div data-report-mix-row="" style="display:flex;align-items:center;gap:26px;">
+                <div data-st-viz="report-mix" hidden=""></div>
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:9px;">
                   <sc-for list="{{ subjectBars }}" as="b" hint-placeholder-count="3">
                     <div style="display:flex;align-items:center;gap:11px;">
                       <span style="width:8px;height:8px;border-radius:2px;flex:none;background:{{ b.color }};"></span>
@@ -619,6 +641,7 @@ input[type=time]{font-family:'IBM Plex Mono',monospace;}
                       <span style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;flex:none;width:64px;text-align:right;">{{ b.label }}</span>
                     </div>
                   </sc-for>
+                </div>
                 </div>
               </div>
             </sc-if>
@@ -665,8 +688,15 @@ input[type=time]{font-family:'IBM Plex Mono',monospace;}
       </div>
     </sc-if>
 
+    <sc-if value="{{ isDash }}">
+      <div data-page="" data-pad="" data-view="dash" style="max-width:1080px;width:100%;margin:0 auto;padding:34px 40px 60px;display:flex;flex-direction:column;gap:22px;">
+        <h1 style="margin:0;font-family:'Newsreader',serif;font-size:30px;font-weight:400;letter-spacing:-0.015em;line-height:1.1;">Dashboard</h1>
+        <div data-st-viz="dash" hidden=""></div>
+      </div>
+    </sc-if>
+
     <sc-if value="{{ isHistory }}">
-      <div data-page="" data-pad="" style="max-width:920px;width:100%;margin:0 auto;padding:34px 40px 60px;display:flex;flex-direction:column;gap:26px;">
+      <div data-page="" data-pad="" data-view="history" style="max-width:920px;width:100%;margin:0 auto;padding:34px 40px 60px;display:flex;flex-direction:column;gap:26px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;">
           <h1 style="margin:0;font-family:'Newsreader',serif;font-size:30px;font-weight:400;letter-spacing:-0.015em;">{{ monthLabel }}</h1>
           <div style="display:flex;gap:6px;">
@@ -1113,9 +1143,57 @@ class Component extends DCLogic {
     };
     document.addEventListener('visibilitychange', this._vis);
     if (this.cloudCfg()) setTimeout(() => { this.start(); }, 250);
+    this._vizReady = () => { this._vizKey = null; this.paintViz(); };
+    document.addEventListener('studyviz:ready', this._vizReady);
+    this.paintViz();
   }
-  componentDidUpdate() { if (this._appliedTheme !== this.state.theme) this.applyTheme(this.state.theme); }
+
+  // Charts (js/st-viz.js): the views hold empty [data-st-viz] hosts; whenever the data behind them
+  // changes, the module gets a plain copy of it and draws every host of the current view.
+  paintViz() {
+    const V = window.StudyViz;
+    if (!V) return;
+    const st = this.state, P = this.props, b = this.bucket();
+    const view = st.view;
+    const today = this.dk(new Date());
+    const running = view === 'track' && st.running && (!st.running.profileId || st.running.profileId === st.activeId) && (st.running.dateKey || today) === st.date ? st.running : null;
+    const live = view !== 'dash' && st.date === today;
+    const nd = new Date();
+    const nowMin = nd.getHours() * 60 + nd.getMinutes();
+    const autoOn = P.autoBreak !== false;
+    const gapMax = P.autoBreakGap == null ? 30 : +P.autoBreakGap;
+    const key = [view, st.date, st.theme, st.activeId, st.hasTrack, today, autoOn, gapMax, live ? nowMin : '',
+      running ? [running.startedAt, Math.floor((Date.now() - running.startedAt) / 60000), running.type, running.kind, running.subject].join(':') : ''].join('|');
+    if (key === this._vizKey && b === this._vizBucket && st.tags === this._vizTags) { V.check(); return; }
+    this._vizKey = key; this._vizBucket = b; this._vizTags = st.tags;
+    const owner = st.hasTrack === true;
+    const all = b.days || {};
+    const payload = {
+      view: view, theme: st.theme, today: today, owner: owner, now: live ? nowMin : null,
+      subjects: (b.subjects || []).map(s => ({ id: s.id, name: s.name, color: s.color, track: owner ? (s.track || null) : null })),
+      tags: owner ? this.tagList().map(t => ({ key: t.key, label: t.label, weekly_hours: +t.weekly_hours || 0 })) : null,
+      days: null, day: null, running: null
+    };
+    if (view === 'dash') {
+      payload.days = {};
+      for (let i = 0; i < 190; i++) {
+        const k = this.dk(new Date(nd.getFullYear(), nd.getMonth(), nd.getDate() - i));
+        const dd = all[k];
+        if (!dd || !dd.entries || !dd.entries.length) continue;
+        payload.days[k] = this.autoFill(dd.entries, autoOn, gapMax).filter(e => !this.isAway(e)).map(e => ({ t: e.type === 'break' ? 'b' : 's', s: e.subject, f: e.from, d: this.eDur(e) }));
+      }
+    } else if (view === 'track' || view === 'report') {
+      const dd = all[st.date];
+      payload.day = this.autoFill(dd ? dd.entries : [], autoOn, gapMax).map(e => e.type === 'break'
+        ? { type: 'break', from: e.from, to: e.to, away: this.isAway(e), label: e.auto ? 'Break' : (this.BN[this.bk(e)] || 'Break') }
+        : { type: 'study', from: e.from, to: e.to, subject: e.subject });
+      if (running) payload.running = { type: running.type, subject: running.subject, away: this.isAway(running), label: this.BN[this.bk(running)] || 'Break', from: running.startMin, to: running.startMin + Math.max(1, (Date.now() - running.startedAt) / 60000) };
+    }
+    V.paint(payload);
+  }
+  componentDidUpdate() { if (this._appliedTheme !== this.state.theme) this.applyTheme(this.state.theme); this.paintViz(); }
   componentWillUnmount() {
+    document.removeEventListener('studyviz:ready', this._vizReady);
     clearInterval(this._t);
     clearTimeout(this._pt);
     clearTimeout(this._rt);
@@ -1866,13 +1944,14 @@ class Component extends DCLogic {
     const doPrint = () => { setTimeout(() => window.print(), 50); };
 
     return {
-      isTrack: st.view === 'track', isReport: st.view === 'report', isHistory: st.view === 'history',
+      isTrack: st.view === 'track', isReport: st.view === 'report', isHistory: st.view === 'history', isDash: st.view === 'dash',
+      runLogs: running && running.type !== 'break' ? '1' : '0',
       navOpen: st.navOpen === true,
       navOpenAttr: st.navOpen ? '1' : '0',
       openNav: () => this.setState({ navOpen: true }),
       closeNav: () => this.setState({ navOpen: false }),
       goReport: () => this.setState({ view: 'report' }), goTrack: () => this.setState({ view: 'track' }),
-      navItems: [mkNav('track', 'Track'), mkNav('report', 'Report'), mkNav('history', 'History')],
+      navItems: [mkNav('track', 'Track'), mkNav('report', 'Report'), mkNav('history', 'History'), mkNav('dash', 'Dashboard')],
       themeIcon: dark ? '\u25D1' : '\u25D0',
       themeTitle: dark ? 'Switch to light' : 'Switch to dark',
       toggleTheme: () => {
