@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./session.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -77,10 +78,10 @@ input[type=time]{font-family:'IBM Plex Mono',monospace;}
   [data-cal-cell]{height:58px !important;padding:6px !important;}
   [data-recent-label]{width:88px !important;font-size:12px !important;}
 }
-/* Shared with Second Brain and the Learning Portal: tokens, theme icons, portal links. */
+/* Shared with the other portals: tokens, theme icons, portal links. */
 :root{--study-soft:#e3ebe5;--learn:#4f6f86;}
 [data-theme="dark"]{--study-soft:#24352b;--learn:#8fb0c6;}
-/* Plan-track tag colours, the same as Second Brain's. */
+/* Plan-track tag colours. */
 :root{--t-applications:#2e7d55;--t-degree:#7b5ea8;--t-freelance:#c0662a;--t-learning:#3a72a8;--t-chinese:#a07a12;--t-review_buffer:#b04f7c;}
 [data-theme="dark"]{--t-applications:#4fa57a;--t-degree:#9d84d0;--t-freelance:#d27a3a;--t-learning:#5d95cc;--t-chinese:#b38a1f;--t-review_buffer:#cf6d9a;}
 [data-ic]{display:inline-block;width:15px;height:15px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;}
@@ -197,7 +198,7 @@ input[type=time]{font-family:'IBM Plex Mono',monospace;}
                     </select>
                   </label>
                   <sc-if value="{{ s.hasTask }}">
-                    <div style="font-size:10.5px;line-height:1.45;color:var(--muted);">Counts toward task <span style="font-family:'IBM Plex Mono',monospace;color:var(--ink-2);">{{ s.taskId }}</span>, linked in Second Brain.</div>
+                    <div style="font-size:10.5px;line-height:1.45;color:var(--muted);">Counts toward task <span style="font-family:'IBM Plex Mono',monospace;color:var(--ink-2);">{{ s.taskId }}</span>, linked in your plan.</div>
                   </sc-if>
                 </sc-if>
                 <div style="display:flex;align-items:center;gap:10px;">
@@ -245,18 +246,17 @@ input[type=time]{font-family:'IBM Plex Mono',monospace;}
 
     <div style="margin-top:auto;padding:20px 12px 18px;display:flex;flex-direction:column;gap:3px;">
       <div style="padding:0 8px 6px;font-size:10px;letter-spacing:0.13em;text-transform:uppercase;color:var(--muted);">Your portals</div>
-      <a data-app="" href="https://ironydarc.me/" style="display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;color:var(--ink);text-decoration:none;" style-hover="background:var(--wash);">
-        <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%233f6b57%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23f2efe9%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M19%2022h26M19%2032h20M19%2042h14%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="" width="28" height="28" style="flex:none;width:28px;height:28px;border-radius:8px;">
-        <span style="display:flex;flex-direction:column;min-width:0;line-height:1.3;"><span style="font-size:12.5px;font-weight:600;">Second Brain</span><span style="font-size:11px;color:var(--muted);">Plans, deadlines, and reviews</span></span>
-      </a>
-      <a data-app="" href="https://learn.ironydarc.me/" style="display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;color:var(--ink);text-decoration:none;" style-hover="background:var(--wash);">
-        <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%233f6b57%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23f2efe9%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14%2026%2032%2018l18%208-18%208z%22%2F%3E%3Cpath%20d%3D%22M21%2031v9c0%203%205%206%2011%206s11-3%2011-6v-9%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="" width="28" height="28" style="flex:none;width:28px;height:28px;border-radius:8px;">
-        <span style="display:flex;flex-direction:column;min-width:0;line-height:1.3;"><span style="font-size:12.5px;font-weight:600;">Learning Portal</span><span style="font-size:11px;color:var(--muted);">Courses, lessons, and quizzes</span></span>
-      </a>
+      <sc-for list="{{ portalApps }}" as="a" hint-placeholder-count="1">
+        <a data-app="" href="{{ a.href }}" style="display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;color:var(--ink);text-decoration:none;" style-hover="background:var(--wash);">
+          <img src="{{ a.icon }}" alt="" width="28" height="28" style="flex:none;width:28px;height:28px;border-radius:8px;">
+          <span style="display:flex;flex-direction:column;min-width:0;line-height:1.3;"><span style="font-size:12.5px;font-weight:600;">{{ a.name }}</span><span style="font-size:11px;color:var(--muted);">{{ a.detail }}</span></span>
+        </a>
+      </sc-for>
       <div aria-current="page" style="display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;background:var(--study-soft);">
         <img src="favicon.svg" alt="" width="28" height="28" style="flex:none;width:28px;height:28px;border-radius:8px;">
         <span style="display:flex;flex-direction:column;min-width:0;line-height:1.3;"><span style="font-size:12.5px;font-weight:600;">Study Tracker</span><span style="font-size:11px;color:var(--study);">You are here</span></span>
       </div>
+      <button onClick="{{ signOut }}" title="Sign out of every portal on this device" style="margin:8px 8px 0;align-self:flex-start;border:none;background:transparent;padding:0;font-size:11px;color:var(--muted);text-decoration:underline;cursor:pointer;" style-hover="color:var(--ink);">Sign out</button>
     </div>
   </aside>
 
@@ -784,8 +784,8 @@ class Component extends DCLogic {
   BLABEL = { rest:'Rest', meal:'Meal', work:'Work', meeting:'Meeting', class:'Class', errand:'Errand', other:'Other' };
   BSEL = [{ v:'study', label:'Study' },{ v:'rest', label:'Break' },{ v:'meal', label:'Meal' },{ v:'work', label:'Work' },{ v:'meeting', label:'Meeting' },{ v:'class', label:'Class' },{ v:'other', label:'Away' }];
   AWAYK = { work:1, meeting:1, class:1, errand:1, other:1 };
-  // Plan-track tags. Second Brain publishes the live list (with weekly planned hours) to study_tags;
-  // these built-in ones are used until it has.
+  // Plan-track tags (owner only). The live list, with weekly planned hours, comes from study_tags;
+  // these built-in ones are used until it has loaded.
   TAGS = [['applications','Applications and documents'],['degree','UoPeople degree'],['freelance','Freelance and portfolio'],['learning','Learning Guide'],['chinese','Chinese'],['review_buffer','Weekly review and buffer']];
   TAG_SHORT = { applications:'Applications', degree:'Degree', freelance:'Freelance', learning:'Learning', chinese:'Chinese', review_buffer:'Review' };
   PREFS = 'ironydarc-prefs';
@@ -802,6 +802,7 @@ class Component extends DCLogic {
     activeId: 'p1',
     store: { p1: { subjects: [], days: {} } },
     tags: null, hasTrack: false,
+    apps: [],
     sync: 'off', syncMsg: '', updatedAt: 0,
     running: null,
     now: Date.now(),
@@ -929,7 +930,7 @@ class Component extends DCLogic {
     }
   }
   async pollTimers() {
-    if (!this.cloudCfg() || this._timerDirty || this._pushing || this._pulling) return;
+    if (!this.cloudCfg() || !this._started || this._timerDirty || this._pushing || this._pulling) return;
     try {
       const sb = await this.sb();
       const r = await sb.from('timers').select('*');
@@ -981,7 +982,7 @@ class Component extends DCLogic {
     } catch (e) {}
   }
 
-  // Theme shared with Second Brain and the Learning Portal through a cookie on ironydarc.me
+  // Theme shared with the other portals through a cookie on ironydarc.me
   // (the same format as their session.js). Elsewhere the cookie is host-only.
   readPrefs() {
     try {
@@ -1029,7 +1030,7 @@ class Component extends DCLogic {
     })).sort((a, b) => a.sort - b.sort);
   }
   hrs(m) { return (Math.round(m / 6) / 10) + 'h'; }
-  // Task IDs are set in Second Brain; only the ID is shown here, never the task itself.
+  // Task IDs are set in the plan; only the ID is shown here, never the task itself.
   subjFromRow(s) {
     const o = { id: s.id, name: s.name, color: s.color, archived: !!s.archived };
     if (typeof s.track === 'string' && s.track) o.track = s.track;
@@ -1055,9 +1056,14 @@ class Component extends DCLogic {
 
   componentDidMount() {
     let theme = null;
+    this._uid = this.sessionUserId();
+    if (this.cloudCfg() && !this._uid) { this.toSignIn(); return; }
+    // The old shared copies held every profile on this device; the cloud has them all.
+    try { localStorage.removeItem(this.KEY); localStorage.removeItem(this.LEGACY); } catch (e) {}
+    if (window.IronydarcSession) this.setState({ apps: window.IronydarcSession.cachedApps() });
     try {
-      const raw = localStorage.getItem(this.KEY);
-      const d = raw ? JSON.parse(raw) : (this.legacy() || {});
+      const raw = localStorage.getItem(this.cacheKey());
+      const d = raw ? JSON.parse(raw) : {};
       const patch = {};
       if (d.profiles && d.profiles.length) patch.profiles = d.profiles;
       if (d.store) patch.store = d.store;
@@ -1107,7 +1113,7 @@ class Component extends DCLogic {
       if (this._localEdits) { clearTimeout(this._pt); this.pushDiff(); }
     };
     document.addEventListener('visibilitychange', this._vis);
-    if (this.cloudCfg()) setTimeout(() => { this.pull().then(() => this.subscribe()); }, 250);
+    if (this.cloudCfg()) setTimeout(() => { this.start(); }, 250);
   }
   componentDidUpdate() { if (this._appliedTheme !== this.state.theme) this.applyTheme(this.state.theme); }
   componentWillUnmount() {
@@ -1135,7 +1141,68 @@ class Component extends DCLogic {
     return { url: u, key: k };
   }
 
-  cacheKey() { return this.KEY; }
+  // One cached copy per account, so a shared device never mixes two people's data.
+  cacheKey() { return this.KEY + ':' + (this._uid || 'signed-out'); }
+
+  // Signed-in account from the shared session cookie (see session.js), read synchronously so
+  // the right cached copy paints first. The database still checks every request.
+  sessionUserId() {
+    try {
+      const c = this.cloudCfg();
+      if (!c) return null;
+      const key = 'sb-' + new URL(c.url).hostname.split('.')[0] + '-auth-token';
+      const S = window.IronydarcSession;
+      const raw = S ? S.storage.getItem(key) : localStorage.getItem(key);
+      const v = raw ? JSON.parse(raw) : null;
+      const u = v && (v.user || (v.currentSession && v.currentSession.user));
+      return u && u.id ? String(u.id) : null;
+    } catch (e) { return null; }
+  }
+  // Sign-in lives on the Learning Portal, which sends people back here afterwards.
+  toSignIn(denied) {
+    const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    const page = (local ? 'http://localhost:4174' : 'https://learn.ironydarc.me') + '/login.html';
+    location.replace(page + (denied ? '?denied=1' : '?next=' + encodeURIComponent(location.href.split('#')[0])));
+  }
+  async signOut() {
+    try { clearTimeout(this._pt); await this.pushDiff(); } catch (e) {}
+    try { localStorage.removeItem(this.cacheKey()); } catch (e) {}
+    this._leaving = true;
+    try { const sb = await this.sb(); await sb.auth.signOut(); } catch (e) {}
+    if (window.IronydarcSession) window.IronydarcSession.forgetAccess();
+    this.toSignIn();
+  }
+  async start() {
+    try {
+      const sb = await this.sb();
+      const res = await sb.auth.getSession();
+      const session = res && res.data ? res.data.session : null;
+      if (!session) { this.toSignIn(); return; }
+      if (String(session.user.id) !== this._uid) { location.reload(); return; }
+      const S = window.IronydarcSession;
+      let role = S ? S.readRole() : 'member';
+      if (S) {
+        try {
+          const access = await S.loadAccess(sb);
+          role = access.role;
+          if (!role) { this.toSignIn(true); return; }
+          this.setState({ apps: access.apps });
+        } catch (e) { /* Offline: keep the role and portals from the last visit. */ }
+      }
+      this._role = role;
+      this._started = true;
+      sb.auth.onAuthStateChange(event => {
+        if (event !== 'SIGNED_OUT' || this._leaving) return;
+        try { localStorage.removeItem(this.cacheKey()); } catch (e) {}
+        if (S) S.forgetAccess();
+        this.toSignIn();
+      });
+      await this.pull();
+      this.subscribe();
+    } catch (e) {
+      this.setState({ sync: 'err', syncMsg: (e && e.message) || 'Could not connect' });
+    }
+  }
 
   async sb() {
     const c = this.cloudCfg();
@@ -1148,13 +1215,18 @@ class Component extends DCLogic {
         document.head.appendChild(s);
       });
     }
-    if (!this._sb) this._sb = window.supabase.createClient(c.url, c.key);
+    if (!this._sb) {
+      const S = window.IronydarcSession;
+      this._sb = window.supabase.createClient(c.url, c.key, {
+        auth: Object.assign({ persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }, S ? { storage: S.storage } : {})
+      });
+    }
     return this._sb;
   }
 
   async pull() {
     if (!this.cloudCfg()) { this.setState({ sync: 'off', syncMsg: '' }); return; }
-    if (this._pulling) return;
+    if (!this._started || this._pulling) return;
     if (this._pushing) { this._pullAfter = true; return; }
     if (this._pulled && this._localEdits) { clearTimeout(this._pt); await this.pushDiff(); }
     this._pulling = true;
@@ -1167,7 +1239,7 @@ class Component extends DCLogic {
         sb.from('entries').select('*'),
         sb.from('day_notes').select('profile_id,day,notes'),
         sb.from('timers').select('*'),
-        sb.from('study_tags').select('key,label,sort,weekly_hours').order('sort')
+        this._role === 'owner' ? sb.from('study_tags').select('key,label,sort,weekly_hours').order('sort') : Promise.resolve({ data: [], error: null })
       ]);
       const tRes = res[4], gRes = res[5];
       const timerRows = tRes && !tRes.error ? (tRes.data || []) : null;
@@ -1177,12 +1249,13 @@ class Component extends DCLogic {
       // Tags need the portal hub migration (subjects.track, study_tags). Without it they stay hidden.
       let hasTrack = su.length ? Object.prototype.hasOwnProperty.call(su[0], 'track') : null;
       if (hasTrack === null) { const probe = await sb.from('subjects').select('id,track').limit(1); hasTrack = !probe.error; }
-      const meta = { hasTrack: hasTrack };
+      const meta = { hasTrack: hasTrack === true && this._role === 'owner' };
       if (gRes && !gRes.error) meta.tags = this.tagsFromRows(gRes.data);
       if (!pr.length) {
         this._synced = { profiles: [], store: {} };
         this._pulled = true;
-        this.setState(Object.assign({ sync: 'ok', syncMsg: 'Connected' }, meta));
+        const fresh = this.freshIds(this.state);
+        this.setState(Object.assign({ sync: 'ok', syncMsg: 'Connected' }, fresh, meta));
         this.queueSync();
         return;
       }
@@ -1220,6 +1293,19 @@ class Component extends DCLogic {
     } finally {
       this._pulling = false;
     }
+  }
+
+  freshIds(s) {
+    const ids = {};
+    const stamp = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    (s.profiles || []).forEach((p, i) => { ids[p.id] = 'p' + stamp + i; });
+    const store = {};
+    Object.keys(s.store || {}).forEach(k => { store[ids[k] || k] = s.store[k]; });
+    const running = s.running && s.running.profileId ? Object.assign({}, s.running, { profileId: ids[s.running.profileId] || s.running.profileId }) : s.running;
+    return {
+      profiles: (s.profiles || []).map(p => ({ id: ids[p.id], name: p.name })),
+      store: store, activeId: ids[s.activeId] || s.activeId, running: running, timers: {}
+    };
   }
 
   mergeLocal(profiles, store) {
@@ -1271,7 +1357,7 @@ class Component extends DCLogic {
       const oldS = {};
       (ob.subjects || []).forEach(s => { oldS[s.id] = s; });
       // Only a tag changed here is written, in its own batch, so renaming a subject never
-      // overwrites a tag set in Second Brain meanwhile. task_id is only ever set there.
+      // overwrites a tag set in the plan meanwhile. task_id is only ever set there.
       (nb.subjects || []).forEach(s => {
         const o = oldS[s.id];
         const tagMoved = tagCol && (o ? (o.track || null) !== (s.track || null) : !!s.track);
@@ -1452,7 +1538,7 @@ class Component extends DCLogic {
         editTitle: tagsOn ? 'Rename, recolour, or tag' : 'Rename or recolour',
         hasMeta: tagged || !!task,
         metaLabel: [tagged ? this.tagName(s.track, true) : '', task].filter(Boolean).join(' · '),
-        metaTitle: (tagged ? 'Tag: ' + this.tagName(s.track) : 'No tag') + (task ? ' · counts toward task ' + task + ' in Second Brain' : ''),
+        metaTitle: (tagged ? 'Tag: ' + this.tagName(s.track) : 'No tag') + (task ? ' · counts toward task ' + task + ' in your plan' : ''),
         tagColor: tagged ? this.tagColor(s.track) : 'var(--faint)',
         track: s.track || '',
         tagOpts: s.track && !tagOpts.some(o => o.v === s.track) ? tagOpts.concat([{ v: s.track, label: s.track }]) : tagOpts,
@@ -1743,8 +1829,8 @@ class Component extends DCLogic {
       };
     });
 
-    // This week (Monday to Sunday) by plan tag, the way Second Brain's dashboard counts it:
-    // study entries only, by the subject's tag, against the weekly hours Second Brain published.
+    // This week (Monday to Sunday) by plan tag, counted the way the plan's dashboard does:
+    // study entries only, by the subject's tag, against the published weekly hours.
     const weekFrom = new Date(today0.getFullYear(), today0.getMonth(), today0.getDate() - ((today0.getDay() + 6) % 7));
     const weekTo = new Date(weekFrom.getFullYear(), weekFrom.getMonth(), weekFrom.getDate() + 6);
     const tagsLive = this.tagList();
@@ -1813,6 +1899,8 @@ class Component extends DCLogic {
 
       subjectList: subjectList,
       tagsOn: tagsOn,
+      portalApps: (st.apps || []).filter(a => a.id !== 'study'),
+      signOut: () => { this.signOut(); },
       archivedList: archivedList,
       hasArchived: archivedList.length > 0,
       showArchived: st.showArchived === true,
@@ -1953,7 +2041,7 @@ class Component extends DCLogic {
       showWeekTags: tagsOn && allSubj.some(s => !!s.track),
       weekTags: weekTags,
       weekRange: fmtShort(weekFrom) + ' – ' + fmtShort(weekTo),
-      weekCaption: planTags ? 'against the weekly plan in Second Brain' : 'open Second Brain once to load the weekly plan',
+      weekCaption: planTags ? 'against your weekly plan' : 'open your plan once to load the weekly hours',
       weekTotal: this.dur(weekM) + (planM ? ' of ' + this.hrs(planM) : ''),
       weekUntagged: untaggedM >= 1 ? this.dur(untaggedM) + ' this week has no tag. Open a subject under Subjects to tag it.' : ''
     };
